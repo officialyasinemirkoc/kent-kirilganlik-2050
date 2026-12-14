@@ -14,4 +14,4 @@ Tam adresler:
 - https://github.com/officialyasinemirkoc/kent-kirilganlik-2050/blob/main/prototip/iklim-atlasi.html
 - https://github.com/officialyasinemirkoc/kent-kirilganlik-2050/blob/main/prototip/simulasyon_2050.html
 
-**Açmak için:** Bağlantıyı açın, **Download raw file** düğmesiyle dosyayı indirin ve tarayıcıda açın. İnternet gerekmez.
+
