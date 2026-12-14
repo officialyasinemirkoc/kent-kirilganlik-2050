@@ -17,5 +17,5 @@ Araç: ChatGPT (OpenAI). Amaç: kullanıcının sağladığı HTML simülasyonun
 
 | Amaç | Kullanıcı istemi (yazıldığı gibi) | Çıktı | Kontrol |
 |---|---|---|---|
-| Simülasyon aktarımı |genç klimatologlar için hazırlanan simülasyonun depoya aktarılması | `prototip/simulasyon_2050.html`, mevcut dosyalar korunarak eklendi. | GitHub dosya listesi ve commit kontrol edildi. |
-| Belge düzenleme | README dosyalarının kontrolü ve güncellemesi | README ve kullanım açıklamalarının yeni HTML ile uyumlu hâle getirilmesi. | Belge bağlantıları, HTML içindeki yöntem ve veri açıklamalarıyla karşılaştırıldı; bilimsel model sonuçları bağımsız olarak yeniden hesaplanmadı. |
+| Simülasyon aktarımı | hazırlanan simülasyonun depoya aktar | `prototip/simulasyon_2050.html`, mevcut dosyalar korunarak eklendi. | GitHub dosya listesi ve commit kontrol edildi. |
+| Belge düzenleme | README dosyalarının kontrol et ve güncelle | README ve kullanım açıklamalarının yeni HTML ile uyumlu hâle getirilmesi. | Belge bağlantıları, HTML içindeki yöntem ve veri açıklamalarıyla karşılaştırıldı; bilimsel model sonuçları bağımsız olarak yeniden hesaplanmadı. |
