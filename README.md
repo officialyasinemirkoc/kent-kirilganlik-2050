@@ -36,11 +36,11 @@ Uygulama skoru haritada gösterir, illeri 2025'e ve hedef yıla göre sıralar, 
 - `grafikler/`: 2 genel grafik, 11 gösterge grafiği
 - `kod/`: grafikleri üreten Python betikleri
 - `prototip/app.py`: gelecek kırılganlık simülasyonu (Streamlit)
-- `prototip/simulasyon.html`: aynı simülasyonun kurulum gerektirmeyen tarayıcı sürümü
+- `prototip/simulasyon.html`: aynı simülasyonun kurulum ve internet gerektirmeyen HTML+CSS sürümü
 
 ## Prototipi çalıştırma
 
-**Tarayıcı sürümü:** `prototip/simulasyon.html` dosyasını indirip çift tıklayın. Harita ve grafikler için internet gerekir. Sayfadaki sayılar `prototip/app.py` ile aynı hesaplamadan üretilmiştir.
+**Tarayıcı sürümü:** `prototip/simulasyon.html` dosyasını indirip çift tıklayın. Yalnızca HTML ve CSS'ten oluşur; JavaScript ve internet bağlantısı gerektirmez. Hedef yıl ve il, sayfanın üstündeki düğmelerle seçilir; ağırlıklar takımın belirlediği sabit değerlerdir. Sayfadaki sayılar `prototip/app.py` ile aynı hesaplamadan üretilmiştir.
 
 **Streamlit sürümü:** Depo ana klasöründe (harita için internet gerekir):
 
