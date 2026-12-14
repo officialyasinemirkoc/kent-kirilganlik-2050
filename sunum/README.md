@@ -1,6 +1,6 @@
 # Sunum
 
-**[İklime Dirençli Şehirler: Giriş sunumu (PowerPoint)](Iklime_Direncli_Sehirler_Giris.pptx)**: 6 slayt; giriş, veriler ve sonuç. Geçiş animasyonları ve konuşma notları var.
+**[İklime Dirençli Şehirler: Giriş sunumu (PowerPoint)](Iklime_Direncli_Sehirler_Giris.pptx)**: 6 slayt; giriş, veriler ve sonuç. Geçiş animasyonları ve konuşma notları var. pptx dosyasından sonra html sitelerine geçiş yapılcaktır
 
 ## Sonuçlar: HTML simülasyonları
 
