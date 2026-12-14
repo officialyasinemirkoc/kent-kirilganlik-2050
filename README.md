@@ -43,4 +43,8 @@ Depo ana klasöründe:
 - Atıksu arıtmada bazı il ve yıllar boş. Ankara'daki düşüşün nedeni doğrulanmadı.
 
 ## Takım
-[DOLDURULACAK: yalnızca ad ve rol]
+Furkan GÜNEŞ:YZ sorumlusu(Yapay zeka sorumlusu ve Prompt book hazırlama)
+Huzeyfe Bera SARI:Tema ve sunum sorumlusu(iklim konusunu araştırma ve sunum yapma)
+Yasin Emir KOÇ:Veri analisti(İklimle ilgili verileri inceleyip anlamlı sonuçlar çıkarma)
+Yağız YÖRÜKOĞLU:Prototipçi(Ekibin fikrini çalışan bir uygulamaya dönüştürme)
+
