@@ -20,7 +20,7 @@ KONUM = {"İstanbul": (41.01, 28.98), "Ankara": (39.93, 32.86), "İzmir": (38.42
          "Erzurum": (39.90, 41.27), "Yozgat": (39.82, 34.81), "Kilis": (36.72, 37.12)}
 ILLER = list(KONUM)
 BAZ_YIL = 2025
-SON_YIL = 2040
+SON_YIL = 2050
 EGILIM_PENCERESI = 8  # eğilim, her göstergenin son 8 yıllık verisinden hesaplanır (eski sıçramalar eğilimi bozmasın)
 
 # Projeksiyonu yapılan TÜİK göstergeleri ve geçerli aralıkları
@@ -122,7 +122,7 @@ def olcekle(x, alt, ust):
 
 def puanla(d, sinir, agirlik):
     """Her bileşeni 0-100'e çevirir ve ağırlıklı ortalama alır.
-    Ölçek sınırları bugünden 2040'a kadar tüm yılların ortak min-maks değeridir;
+    Ölçek sınırları bugünden SON_YIL'a kadar tüm yılların ortak min-maks değeridir;
     bu sayede farklı yılların skorları birbiriyle karşılaştırılabilir."""
     p = pd.DataFrame(index=d.index)
     for k in ["isinma", "asiri_yagis", "yasli"]:
@@ -277,3 +277,31 @@ with st.expander("Yöntem ve sınırlılıklar"):
 - **Ölçek:** Bileşenler {BAZ_YIL}-{SON_YIL} arasındaki tüm yılların 6 il içindeki min-maks değerine göre 0-100'e çevrilir; yıllar arası karşılaştırılabilir. Ağırlıkları takım belirlemiştir.
 - **Sınırlılıklar:** Doğrusal eğilim bir tahmin değil, "bugünkü gidişat sürerse" senaryosudur. Yatırım kararları, iklim modelleri (SSP senaryoları) ve ani değişimler hesaba katılmaz. Ankara atıksu arıtmadaki 2020 sonrası düşüş doğrulanmadığı için Ankara'nın atıksu eğilimi temkinli okunmalıdır. Sadece 6 il olduğu için göstergeler arası ilişkiler nedensellik olarak yorumlanmamalıdır. İklim verisi il merkezindeki tek noktanın yeniden analiz verisidir.
 """)
+
+# ---------------------------------------------------------------- küresel hedefler
+st.subheader("Küresel iklim hedefleriyle karşılaştırma: 2030 ve 2050")
+st.markdown("""
+- **Paris Anlaşması:** Küresel ısınmayı sanayi öncesine göre 2 °C'nin oldukça altında tutmak ve 1,5 °C ile sınırlamaya çalışmak.
+- **IPCC (AR6):** 1,5 °C ile uyumlu yollarda küresel sera gazı emisyonları 2030'a kadar 2019'a göre %43 azalır; CO₂ emisyonları 2050 civarında net sıfıra iner.
+- **BM Sürdürülebilir Kalkınma Amaçları (2030):** SKA 6.1 herkes için güvenli içme suyu; SKA 6.3 arıtılmamış atıksu oranını yarıya indirmek; SKA 11.6 kentlerin çevresel etkisini atık yönetimine özel önem vererek azaltmak.
+- **Türkiye:** 2030'da referans senaryoya göre %41 emisyon azaltımı; 2035'te toplam emisyonu 643 Mt CO₂e ile sınırlamak (İkinci Ulusal Katkı Beyanı, Kasım 2025); 2053'te net sıfır (İklim Kanunu No. 7552, Temmuz 2025).
+""")
+a16 = t[(t.gosterge_kodu == "atiksu_aritma") & (t.yil == 2016)].set_index("il").deger.reindex(ILLER)
+ska63 = 100 - (100 - a16) / 2  # 2016'daki arıtılmayan payın yarıya inmesi
+isaret = lambda ok: "✓" if ok else "✗"
+for yil in (2030, 2050):
+    d = proj[yil]
+    hedef_atiksu = ska63 if yil == 2030 else pd.Series(100.0, index=ILLER)
+    st.caption(f"{yil} ({'SKA hedef yılı' if yil == 2030 else 'net sıfır ufku; SKA hedefi yok, %100 kapsama referans alındı'})")
+    st.dataframe(pd.DataFrame({
+        "Isınma (°C, 1996-2005'e göre)": d.isinma.round(2).astype(str) + " " + (d.isinma < 1.5).map(isaret),
+        "Atıksu arıtma (%)": d.atiksu_aritma.round(1).astype(str) + " " + (d.atiksu_aritma >= hedef_atiksu - 1e-9).map(isaret),
+        "Atıksu hedefi (%)": hedef_atiksu.round(1),
+        "İçme suyu arıtma (%) / hedef 100": d.su_aritma.round(1).astype(str) + " " + (d.su_aritma >= 99.95).map(isaret),
+        "Atık hizmeti (%) / hedef 100": d.atik_hizmeti.round(1).astype(str) + " " + (d.atik_hizmeti >= 99.95).map(isaret),
+    }), width="stretch")
+st.caption("✓ hedefi karşılıyor, ✗ karşılamıyor. Isınma, il merkezinin 1996-2005 ortalamasına göre yerel ısınmadır; Paris eşikleri ise "
+           "sanayi öncesine göre küresel ortalamadır. Yerel ısınma 1996-2005'ten bu yana bile 1,5 °C'yi geçiyorsa, sanayi öncesine göre "
+           "toplam ısınma daha da yüksektir. Atıksu oranı TÜİK'in belediye nüfusu kapsama oranıdır, SKA 6.3.1'in akış bazlı tanımı değildir; "
+           "yaklaşık bir karşılaştırmadır. SKA 6.3 hedefi, her ilin 2016'daki arıtılmayan payının yarıya inmesi olarak hesaplandı. "
+           "Verimizde emisyon olmadığı için emisyon hedefleri illerle doğrudan karşılaştırılamaz.")
