@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>İklime Dirençli Şehirler: Gelecek Kırılganlık Simülasyonu</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f6f7f5;--kart:#fff;--yazi:#1d2521;--soluk:#5f6b65;--cizgi:#dfe3e0;--vurgu:#1f6f5c;--kirmizi:#c0392b;--turuncu:#e67e22;--yesil:#27ae60}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--yazi);line-height:1.45}
+header{padding:20px 24px 8px}
+h1{margin:0 0 4px;font-size:1.5rem}
+h2{font-size:1.1rem;margin:0 0 10px}
+.alt{color:var(--soluk);font-size:.88rem;margin:0}
+.duzen{display:grid;grid-template-columns:270px 1fr;gap:16px;padding:12px 24px 32px}
+aside,.kart{background:var(--kart);border:1px solid var(--cizgi);border-radius:10px;padding:16px}
+aside{position:sticky;top:12px;align-self:start}
+main{display:grid;gap:16px;min-width:0}
+.iki{display:grid;grid-template-columns:3fr 2fr;gap:16px}
+#harita{height:440px;border-radius:8px}
+label{display:block;font-size:.85rem;margin:10px 0 2px}
+input[type=range]{width:100%}
+.buyuk{font-size:2.6rem;font-weight:700;margin:4px 0 0}
+.fark{font-size:.9rem}
+.uyari{background:#fff4e5;border-left:4px solid var(--turuncu);padding:8px 10px;margin:8px 0;font-size:.88rem;border-radius:4px}
+.iyi{background:#eaf7ef;border-left:4px solid var(--yesil);padding:8px 10px;font-size:.88rem;border-radius:4px}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{padding:6px 8px;border-bottom:1px solid var(--cizgi);text-align:right}
+th:first-child,td:first-child,td.metin{text-align:left}
+th{color:var(--soluk);font-weight:600}
+tr.secili{background:#eef6f3}
+tbody tr{cursor:pointer}
+.nokta{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+select{width:100%;padding:6px;font-size:.95rem}
+details summary{cursor:pointer;font-size:.9rem;margin-top:14px}
+.cizim{position:relative;height:260px}
+.not{font-size:.85rem;color:var(--soluk)}
+ul.yontem{font-size:.88rem;padding-left:18px}
+@media (max-width:900px){.duzen{grid-template-columns:1fr}.iki{grid-template-columns:1fr}aside{position:static}}
+</style>
+</head>
+<body>
+<header>
+<h1>İklime Dirençli Şehirler: Gelecek Kırılganlık Simülasyonu</h1>
+<p class="alt">6 il. Yalnızca depodaki TÜİK il göstergeleri ve Open-Meteo (ERA5) iklim verisi kullanılır; dışarıdan veri girilmez. Gelecek değerler her göstergenin kendi eğiliminden hesaplanır. Skor bir ölçüm değil, göreli bir öncelik puanıdır.</p>
+</header>
+<div class="duzen">
+<aside>
+<h2>Simülasyon</h2>
+<label for="yil">Hedef yıl: <b id="yilYazi"></b></label>
+<input id="yil" type="range" min="2026" max="2040" value="2035">
+<label for="il">İl</label>
+<select id="il"></select>
+<p class="not">Eğilim penceresi: her göstergenin son 8 yıllık verisi (iklimde 1996-2025). Yöntem: Theil-Sen eğimi.</p>
+<details><summary>Skor ağırlıkları</summary><div id="agirliklar"></div></details>
+</aside>
+<main>
+<div class="iki">
+<section class="kart"><h2 id="haritaBaslik"></h2><div id="harita"></div>
+<p class="not">Noktaya tıklayın. Renk: kırmızı 50+, turuncu 35-49, yeşil 35 altı. Konumlar il merkezidir.</p></section>
+<section class="kart"><div id="ilBaslik" class="not"></div><div id="ilSkor" class="buyuk"></div><div id="ilFark" class="fark"></div>
+<h2 style="margin-top:14px" id="eylemBaslik"></h2><div id="eylemler"></div>
+<div class="cizim" style="height:230px;margin-top:10px"><canvas id="katkiCizim"></canvas></div></section>
+</div>
+<section class="kart"><h2 id="siraBaslik"></h2><table id="sira"></table></section>
+<section class="kart"><h2>Risk skorunun yıllara göre seyri (2025-2040)</h2><div class="cizim"><canvas id="seriCizim"></canvas></div></section>
+<section class="kart"><h2 id="etkBaslik"></h2><div class="iki"><table id="etk"></table><div id="etkYazi" style="font-size:.9rem"></div></div></section>
+<section class="kart"><h2 id="iklimBaslik"></h2><div class="iki" style="grid-template-columns:1fr 1fr">
+<div><p class="not">Yıllık ortalama sıcaklık (°C)</p><div class="cizim"><canvas id="sicakCizim"></canvas></div></div>
+<div><p class="not">Yıllık toplam yağış (mm)</p><div class="cizim"><canvas id="yagisCizim"></canvas></div></div></div></section>
+<section class="kart"><h2>Yöntem ve sınırlılıklar</h2><ul class="yontem">
+<li><b>Veri:</b> Yalnızca depodaki data/tuik_tum_gostergeler.csv ve data/iklim_il_yillik.csv. Bu sayfadaki sayılar prototip/app.py ile aynı hesaplamadan üretilmiştir. Kullanıcı veri girmez.</li>
+<li><b>Gelecek değerler:</b> Her il ve gösterge için son 8 yıllık verinin Theil-Sen eğimi (aykırı yıllara dayanıklı doğrusal eğilim) son ölçülen değere eklenir. Göstergelerin son yılı farklı olduğu için her biri kendi son yılından ileri taşınır. Yüzdeler 0-100 arasında sınırlanır.</li>
+<li><b>İklim:</b> 1996-2025 eğilimi. Isınma: hedef yıl sıcaklığı eksi 1996-2005 ortalaması. Aşırı yağışlı gün: günlük 20 mm ve üzeri.</li>
+<li><b>Etkileşim 1, yağış × atık altyapısı:</b> Aşırı yağış puanı × (atıksu arıtma, kanalizasyon ve atık hizmeti açıklarının ortalaması). Aşırı yağış, ancak atık altyapısı eksikse kirlilik ve taşkın riskine dönüşür.</li>
+<li><b>Etkileşim 2, kişi başı yağış:</b> yağış (mm) × 1000 / nüfus yoğunluğu = kişi başına düşen yıllık yağış hacmi (m³). Yağış azalıp nüfus arttıkça düşer.</li>
+<li><b>Ölçek:</b> Bileşenler 2025-2040 arasındaki tüm yılların 6 il içindeki min-maks değerine göre 0-100'e çevrilir; yıllar arası karşılaştırılabilir. Ağırlıkları takım belirlemiştir.</li>
+<li><b>Sınırlılıklar:</b> Doğrusal eğilim bir tahmin değil, "bugünkü gidişat sürerse" senaryosudur. Yatırım kararları, iklim modelleri (SSP senaryoları) ve ani değişimler hesaba katılmaz. Ankara atıksu arıtmadaki 2020 sonrası düşüş doğrulanmadığı için Ankara'nın atıksu eğilimi temkinli okunmalıdır. Sadece 6 il olduğu için göstergeler arası ilişkiler nedensellik olarak yorumlanmamalıdır. İklim verisi il merkezindeki tek noktanın yeniden analiz verisidir.</li>
+</ul></section>
+</main>
+</div>
+<script>
+const V = {"y0":2025,"P":[[[22.7,73.4,98.8,0,0,0,93.3,0,99.6],[8.3,0,45.8,16.2,73.5,0.1,59,0,58.1],[42.2,100,55.5,38,0,31.2,88.4,0,58.6],[41.9,15.5,1.8,16.7,16,3.2,43.8,100,2.1],[0,1.4,2.7,57.2,57.8,50.2,93,15.8,9.3],[57,25.4,29.9,3.4,19.2,14.2,100,94.3,39.3]],[[24.1,74.1,98.9,1.7,0,0,91.4,0,99.6],[9.2,0,46,18.6,81.3,0,55,0,58.4],[44.4,100,55.6,40.9,0,33,87.6,0,58.9],[43.8,15.5,1.7,18.4,15.3,0,43,92.8,2],[0.5,1.4,2.7,60,58,45.3,92.7,15.8,9.2],[59.9,25.4,30.3,3.3,19,14.7,98.2,93,39.5]],[[25.5,74.8,99,3.4,0,0,89.6,0,99.6],[10.1,0,46.2,21,89.2,0,51.1,0,58.7],[46.5,100,55.7,43.7,0,34.8,86.9,0,59.2],[45.8,15.5,1.6,20,14.7,0,42.2,85.5,1.8],[1,1.4,2.6,62.9,58.2,40.4,92.5,15.8,9.1],[62.8,25.4,30.6,3.1,18.8,15.1,96.4,91.8,39.8]],[[26.9,75.5,99.1,5,0,0,87.7,0,99.7],[11,0,46.3,23.3,97,0,47.2,0,59],[48.6,100,55.9,46.6,0,36.5,86.1,0,59.5],[47.8,15.5,1.5,21.7,14,0,41.4,79.3,1.7],[1.4,1.4,2.5,65.7,58.5,35.5,92.2,15.9,9.1],[65.6,25.4,30.9,3,18.5,15.5,94.6,90.6,40]],[[28.3,76.1,99.2,6.7,0,0,85.9,0,99.7],[12,0,46.5,25.7,100,0,43.2,0,59.2],[50.8,100,56,49.5,0,38.2,85.3,0,59.8],[49.8,15.5,1.4,23.3,13.3,0,40.6,76.1,1.6],[1.9,1.4,2.4,68.6,58.8,30.6,91.9,16,9],[68.5,25.4,31.2,2.8,18.2,15.9,92.8,89.4,40.2]],[[29.7,76.8,99.2,8.4,0,0,84,0,99.7],[12.9,0,46.7,28,100,0,39.3,0,59.5],[52.9,100,56.1,52.4,0,40,84.5,0,60],[51.7,15.5,1.2,25,12.7,0,39.8,72.8,1.4],[2.4,1.4,2.4,71.4,59,25.7,91.6,16.1,8.9],[71.4,25.4,31.5,2.7,18,16.3,91,88.1,40.5]],[[31.1,77.5,99.3,10.1,0,0,82.2,0,99.7],[13.8,0,46.8,30.4,100,0,35.4,0,59.8],[55,100,56.2,55.2,0,41.8,83.8,0,60.3],[53.7,15.5,1.1,26.6,12,0,39,69.6,1.3],[2.9,1.4,2.3,74.3,59.2,20.8,91.3,16.1,8.9],[74.2,25.4,31.9,2.6,17.8,16.8,89.2,86.9,40.7]],[[32.5,78.1,99.4,11.7,0,0,80.3,0,99.8],[14.7,0,47,32.7,100,0,31.4,0,60],[57.2,100,56.4,58.1,0,43.5,83,0,60.6],[55.7,15.5,1,28.3,11.3,0,38.1,66.3,1.1],[3.3,1.4,2.2,77.2,59.5,15.8,91.1,16.2,8.8],[77.1,25.4,32.2,2.4,17.5,17.2,87.4,85.7,40.9]],[[33.9,78.8,99.5,13.4,0,0,78.5,0,99.8],[15.6,0,47.2,35.1,100,0,27.5,0,60.3],[59.3,100,56.5,61,0,45.2,82.2,0,60.9],[57.7,15.5,0.9,29.9,10.7,0,37.3,63.1,1],[3.8,1.4,2.1,80,59.8,10.9,90.8,16.3,8.7],[80,25.4,32.5,2.3,17.2,17.6,85.6,84.5,41.1]],[[35.3,79.5,99.5,15.1,0,0,76.7,0,99.8],[16.5,0,47.3,37.5,100,0,23.6,0,60.6],[61.4,100,56.6,63.8,0,47,81.4,0,61.2],[59.6,15.5,0.8,31.5,10,0,36.5,59.9,0.9],[4.3,1.4,2.1,82.9,60,6,90.5,16.3,8.7],[82.8,25.4,32.8,2.2,17,18,83.8,83.2,41.3]],[[36.7,80.1,99.6,16.8,0,0,74.8,0,99.9],[17.5,0,47.5,39.8,100,0,19.7,0,60.9],[63.6,100,56.7,66.7,0,48.8,80.7,0,61.5],[61.6,15.5,0.6,33.2,9.3,0,35.7,56.6,0.7],[4.8,1.4,2,85.7,60.2,1.1,90.2,16.4,8.6],[85.7,25.4,33,2,16.8,18.4,82,82,41.5]],[[38.1,80.8,99.7,18.5,0,0,73,0,99.9],[18.4,0,47.7,42.2,100,0,15.7,0,61.1],[65.7,100,56.9,69.6,0,50.5,79.9,0,61.8],[63.6,15.5,0.5,34.8,8.7,0,34.9,53.4,0.6],[5.2,1.4,1.9,88.6,60.5,0,89.9,16.5,8.5],[88.5,25.4,33.3,1.9,16.5,18.8,80.2,80.8,41.7]],[[39.5,81.5,99.8,20.1,0,0,71.1,0,99.9],[19.3,0,47.8,44.5,100,0,11.8,0,61.4],[67.8,100,57,72.5,0,52.2,79.1,0,62],[65.6,15.5,0.4,36.5,8,0,34.1,50.1,0.4],[5.7,1.4,1.8,91.4,60.8,0,89.7,16.5,8.5],[91.4,25.4,33.6,1.7,16.2,19.2,78.4,79.6,41.9]],[[40.9,82.2,99.8,21.8,0,0,69.3,0,99.9],[20.2,0,48,46.9,100,0,7.9,0,61.7],[70,100,57.1,75.3,0,54,78.4,0,62.3],[67.6,15.5,0.3,38.1,7.3,0,33.3,46.9,0.3],[6.2,1.4,1.8,94.3,61,0,89.4,16.6,8.4],[94.3,25.4,33.9,1.6,16,19.7,76.5,78.3,42.1]],[[42.3,82.8,99.9,23.5,0,0,67.4,0,100],[21.1,0,48.1,49.2,100,0,3.9,0,61.9],[72.1,100,57.2,78.2,0,55.8,77.6,0,62.6],[69.5,15.5,0.1,39.8,6.7,0,32.5,43.6,0.1],[6.7,1.4,1.7,97.1,61.2,0,89.1,16.7,8.3],[97.1,25.4,34.2,1.5,15.8,20.1,74.7,77.1,42.3]],[[43.7,83.5,100,25.2,0,0,65.6,0,100],[22,0,48.3,51.6,100,0,0,0,62.2],[74.2,100,57.3,81.1,0,57.5,76.8,0,62.9],[71.5,15.5,0,41.4,6,0,31.7,40.4,0],[7.1,1.4,1.6,100,61.5,0,88.8,16.7,8.3],[100,25.4,34.4,1.3,15.5,20.5,72.9,75.9,42.5]]],"G":[[[6.3,754.3,2943.4,100,100,100,0,256.3,1.2],[1.1,406.2,237.9,26.5,98.5,100,25,1707.3,0.68],[8.2,627.7,376.3,100,100,100,0,1668,1.91],[2.2,653.1,29.5,84,86.2,96.3,11.1,22146.5,1.89],[1.2,491.8,30.8,42.2,99.5,100,19.4,15977.1,0.38],[2.9,452.8,111.9,80.8,100,100,6.4,4046.8,2.44]],[[6.4,756.1,2954.5,100,100,100,0,255.9,1.25],[1.1,404.3,239.9,18.7,98.7,100,27.6,1685.7,0.71],[8.2,623.4,378.6,100,100,100,0,1646.5,1.98],[2.2,653.5,29.3,84.7,86.7,97.7,10.3,22285,1.97],[1.2,491.5,30.7,42,100,100,19.3,16024.3,0.4],[2.9,454.8,113.7,81,100,100,6.3,4001.1,2.55]],[[6.4,757.9,2965.5,100,100,100,0,255.6,1.3],[1.1,402.5,241.8,10.8,98.8,100,30.1,1664.5,0.74],[8.2,619,380.9,100,100,100,0,1625.3,2.06],[2.2,654,29.2,85.3,87.1,99,9.5,22425,2.04],[1.2,491.3,30.6,41.8,100,100,19.4,16071.8,0.41],[2.9,456.8,115.5,81.2,100,100,6.2,3956.7,2.65]],[[6.5,759.6,2976.5,100,100,100,0,255.2,1.35],[1.1,400.7,243.8,3,99,100,32.7,1643.5,0.78],[8.2,614.7,383.1,100,100,100,0,1604.3,2.14],[2.2,654.4,29,86,87.5,100,8.8,22566.7,2.11],[1.2,491,30.5,41.5,100,100,19.5,16119.7,0.43],[2.9,458.8,117.2,81.5,100,100,6.2,3913.7,2.75]],[[6.5,761.4,2987.6,100,100,100,0,254.9,1.4],[1.1,398.8,245.7,0,99.2,100,33.6,1622.9,0.81],[8.2,610.3,385.4,100,100,100,0,1583.6,2.22],[2.2,654.9,28.8,86.7,87.9,100,8.5,22709.9,2.18],[1.2,490.8,30.4,41.2,100,100,19.6,16167.8,0.45],[2.9,460.8,119,81.8,100,100,6.1,3872,2.86]],[[6.6,763.2,2998.6,100,100,100,0,254.5,1.45],[1.1,397,247.7,0,99.3,100,33.6,1602.7,0.84],[8.2,606,387.7,100,100,100,0,1563.1,2.29],[2.2,655.3,28.7,87.3,88.3,100,8.1,22854.8,2.25],[1.2,490.5,30.2,41,100,100,19.7,16216.4,0.46],[2.9,462.8,120.8,82,100,100,6,3831.5,2.96]],[[6.6,764.9,3009.6,100,100,100,0,254.2,1.5],[1.1,395.1,249.6,0,99.5,100,33.5,1582.7,0.88],[8.2,601.6,389.9,100,100,100,0,1542.8,2.37],[2.2,655.8,28.5,88,88.8,100,7.8,23001.3,2.32],[1.2,490.3,30.1,40.8,100,100,19.8,16265.2,0.48],[2.9,464.8,122.6,82.2,100,100,5.9,3792.2,3.07]],[[6.6,766.7,3020.7,100,100,100,0,253.8,1.55],[1.1,393.3,251.6,0,99.7,100,33.4,1563.1,0.91],[8.2,597.3,392.2,100,100,100,0,1522.8,2.45],[2.2,656.2,28.3,88.7,89.2,100,7.4,23149.5,2.4],[1.2,490,30,40.5,100,100,19.8,16314.5,0.5],[2.9,466.8,124.3,82.5,100,100,5.8,3754,3.17]],[[6.7,768.5,3031.7,100,100,100,0,253.5,1.6],[1.1,391.4,253.6,0,99.8,100,33.4,1543.7,0.94],[8.2,592.9,394.5,100,100,100,0,1503.1,2.53],[2.2,656.7,28.2,89.3,89.6,100,7,23299.4,2.47],[1.2,489.8,29.9,40.2,100,100,19.9,16364,0.52],[2.9,468.8,126.1,82.8,100,100,5.8,3716.8,3.27]],[[6.7,770.2,3042.7,100,100,100,0,253.1,1.66],[1.1,389.6,255.5,0,100,100,33.3,1524.7,0.98],[8.2,588.6,396.7,100,100,100,0,1483.5,2.6],[2.2,657.1,28,90,90,100,6.7,23451.1,2.54],[1.2,489.5,29.8,40,100,100,20,16413.9,0.53],[2.9,470.8,127.9,83,100,100,5.7,3680.8,3.38]],[[6.8,772,3053.8,100,100,100,0,252.8,1.71],[1.1,387.7,257.5,0,100,100,33.3,1505.9,1.01],[8.2,584.2,399,100,100,100,0,1464.2,2.68],[2.2,657.5,27.9,90.7,90.4,100,6.3,23604.6,2.61],[1.2,489.3,29.7,39.8,100,100,20.1,16464.2,0.55],[2.9,472.8,129.7,83.2,100,100,5.6,3645.7,3.48]],[[6.8,773.8,3064.8,100,100,100,0,252.5,1.76],[1.1,385.9,259.4,0,100,100,33.3,1487.5,1.04],[8.2,579.9,401.3,100,100,100,0,1445.1,2.76],[2.2,658,27.7,91.3,90.8,100,5.9,23759.8,2.68],[1.2,489,29.6,39.5,100,100,20.2,16514.8,0.57],[2.9,474.8,131.5,83.5,100,100,5.5,3611.5,3.58]],[[6.9,775.5,3075.8,100,100,100,0,252.1,1.81],[1.1,384,261.4,0,100,100,33.3,1469.3,1.08],[8.2,575.5,403.6,100,100,100,0,1426.2,2.83],[2.2,658.4,27.5,92,91.2,100,5.6,23916.9,2.75],[1.2,488.8,29.5,39.2,100,100,20.2,16565.8,0.58],[2.9,476.8,133.2,83.8,100,100,5.4,3578.3,3.69]],[[6.9,777.3,3086.9,100,100,100,0,251.8,1.86],[1.1,382.2,263.3,0,100,100,33.3,1451.4,1.11],[8.2,571.2,405.8,100,100,100,0,1407.5,2.91],[2.2,658.9,27.4,92.7,91.7,100,5.2,24075.9,2.83],[1.2,488.5,29.4,39,100,100,20.3,16617.2,0.6],[2.9,478.8,135,84,100,100,5.3,3545.9,3.79]],[[7,779,3097.9,100,100,100,0,251.5,1.91],[1.1,380.3,265.3,0,100,100,33.3,1433.7,1.14],[8.2,566.8,408.1,100,100,100,0,1389,2.99],[2.2,659.3,27.2,93.3,92.1,100,4.9,24236.8,2.9],[1.2,488.3,29.3,38.8,100,100,20.4,16668.9,0.62],[2.9,480.8,136.8,84.2,100,100,5.2,3514.4,3.9]],[[7,780.8,3108.9,100,100,100,0,251.2,1.96],[1.1,378.5,267.2,0,100,100,33.3,1416.3,1.18],[8.2,562.5,410.4,100,100,100,0,1370.7,3.07],[2.2,659.8,27,94,92.5,100,4.5,24399.7,2.97],[1.2,488,29.2,38.5,100,100,20.5,16721.1,0.64],[2.9,482.8,138.6,84.5,100,100,5.2,3483.7,4]]],"K":{"Ankara":{"y0":1996,"t":[12.69,11.48,13.09,13.17,11.88,13.51,12.2,12.58,12.45,12.63,12.51,13.46,12.88,12.78,14.51,11.7,12.95,13.22,13.97,12.68,13.15,12.45,13.8,12.86,13.3,12.44,12.25,13.36,13.74,13.62],"p":[570,505,512,448,405,514,323,348,309,441,380,329,311,521,479,461,489,292,507,539,441,403,443,421,283,452,379,538,464,321],"te":[0.03316,-53.741],"pe":[-1.8462,4155.62]},"Erzurum":{"y0":1996,"t":[6.04,4.69,6.14,6.25,5.58,6.03,5.15,5.02,4.84,5.16,6.07,4.99,5.45,4.97,7.73,4.59,5.9,5.58,7.06,6.72,5.94,6.66,7.61,6.94,6.94,7.41,6.85,7.55,7.29,7.43],"p":[619,515,617,556,485,575,755,651,679,826,575,681,560,709,657,659,569,534,470,679,626,521,920,506,604,471,628,794,883,558],"te":[0.07158,-137.618],"pe":[0.4444,-270.83]},"Kilis":{"y0":1996,"t":[15.48,14.6,16.23,16.26,15.59,16.27,15.56,15.48,15.56,15.47,15.64,15.98,16.09,16.04,17.6,15.35,16.29,16.3,16.73,16.35,16.83,17.25,17.98,17.24,17.56,17.88,17.35,17.94,18.11,18.13],"p":[582,335,352,212,326,394,300,477,446,265,317,335,213,318,310,314,512,237,265,344,299,339,676,655,445,347,474,478,480,245],"te":[0.10375,-192.227],"pe":[2,-3682.5]},"Yozgat":{"y0":1996,"t":[9.94,8.79,10.24,10.13,8.32,10.53,9.08,9.18,8.96,9.53,9.51,10.07,9.26,9.44,11.73,8.58,9.62,10.01,11.14,9.84,10.08,9.31,10.63,9.57,9.85,9.43,8.84,9.84,10.34,9.81],"p":[536,541,548,410,534,460,458,441,412,461,413,412,391,657,557,455,530,311,486,534,533,449,530,434,367,539,542,687,492,356],"te":[0.01722,-25.016],"pe":[-0.25,975.88]},"İstanbul":{"y0":1996,"t":[13.85,13.35,14.5,15.18,14.37,15.24,14.63,13.95,14.47,14.39,14.44,15.26,15.07,15.14,15.6,13.97,15.42,15.32,15.67,15.14,15.4,14.43,15.52,15.56,15.44,14.86,14.8,15.83,15.98,15.83],"p":[699,888,845,626,651,688,618,635,570,827,587,481,557,692,1040,572,582,507,734,696,738,748,867,648,681,847,664,889,750,632],"te":[0.05067,-86.757],"pe":[1.7647,-2869.15]},"İzmir":{"y0":1996,"t":[16.71,16.22,17.17,18.15,17.17,17.76,17.15,16.95,17.25,17.09,17.03,17.89,17.77,17.88,18.65,16.48,18.03,17.91,18.08,17.68,18.03,18.13,19.14,18.71,18.51,18.49,18.29,18.93,19.68,19.3],"p":[748,724,888,743,511,882,655,745,556,939,579,671,453,1057,960,684,772,807,866,747,721,654,554,656,558,894,418,880,614,524],"te":[0.07733,-137.658],"pe":[-4.35,9435.25]}}};
+const BAZ = 2025;
+const KONUM = {"İstanbul":[41.01,28.98],"Ankara":[39.93,32.86],"İzmir":[38.42,27.14],"Erzurum":[39.90,41.27],"Yozgat":[39.82,34.81],"Kilis":[36.72,37.12]};
+const ILLER = Object.keys(KONUM);
+const BILESEN = [
+ ["isinma","Isınma (°C)",15,"Gölgeli yürüme yolları, ağaçlandırma ve serinleme noktaları planlayın."],
+ ["asiri_yagis","Aşırı yağışlı gün",10,"Yağmur suyu hattını kontrol edin; yağmur bahçesi ve geçirgen zemin uygulayın."],
+ ["yogunluk","Nüfus yoğunluğu",10,"Yoğun mahallelerde açık alanı koruyun ve afet toplanma alanlarını gözden geçirin."],
+ ["yasli","Yaşlı oranı",10,"Sıcak dalgası için yaşlılara yönelik erken uyarı ve destek hattı kurun."],
+ ["atiksu_eksik","Atıksu arıtma açığı",10,"Atıksu arıtma kapasitesini öncelikli yatırıma alın."],
+ ["su_eksik","İçme suyu arıtma açığı",5,"İçme suyu arıtma kapsamını genişletin."],
+ ["yatak_eksik","Hastane yatağı açığı",10,"Sıcak ve sel dönemleri için sağlık kapasitesi planı hazırlayın."],
+ ["sel_kirlilik","Yağış × atık altyapısı (etkileşim)",15,"Aşırı yağışta taşan atıksu ve toplanmayan atık için kanalizasyon ve atık toplamayı birlikte güçlendirin."],
+ ["su_stresi","Kişi başı yağış azlığı (etkileşim)",15,"Su kayıplarını azaltın, yağmur suyu hasadı ve atıksu geri kazanımı planlayın."]];
+const GOSTERGE = ["Aşırı yağışlı gün (yıl)","Yıllık yağış (mm)","Nüfus yoğunluğu (kişi/km²)","Atıksu arıtma (%)","Kanalizasyon (%)","Atık hizmeti (%)","Atık altyapısı açığı (%)","Kişi başı yağış (m³/yıl)"];
+const RENKLER = ["#1f6f5c","#c0392b","#2e86c1","#e67e22","#8e44ad","#7f8c8d"];
+const w = BILESEN.map(b => b[2]);
+const $ = id => document.getElementById(id);
+const sayi = (x, n = 1) => x.toLocaleString("tr-TR", {minimumFractionDigits: n, maximumFractionDigits: n});
+const renk = s => s >= 50 ? "#c0392b" : s >= 35 ? "#e67e22" : "#27ae60";
+const yi = y => y - V.y0;
+const toplamW = () => Math.max(w.reduce((a, b) => a + b, 0), 1);
+const katki = (y, i) => V.P[yi(y)][i].map((p, k) => p * w[k] / toplamW());
+const skor = (y, i) => katki(y, i).reduce((a, b) => a + b, 0);
+const argmax = a => a.indexOf(Math.max(...a));
+let hedef = 2035, il = 0, cizimler = {};
+
+// arayüz kurulumu
+ILLER.forEach((ad, i) => $("il").add(new Option(ad, i)));
+$("agirliklar").innerHTML = BILESEN.map((b, k) =>
+  `<label>${b[1]}: <b id="wy${k}">${b[2]}</b></label><input type="range" min="0" max="40" step="5" value="${b[2]}" data-k="${k}">`).join("");
+$("agirliklar").querySelectorAll("input").forEach(el => el.oninput = () => {
+  w[+el.dataset.k] = +el.value; $("wy" + el.dataset.k).textContent = el.value; ciz(); });
+$("yil").oninput = e => { hedef = +e.target.value; ciz(); };
+$("il").onchange = e => { il = +e.target.value; ciz(); };
+
+const harita = L.map("harita", {scrollWheelZoom: false});
+harita.fitBounds(Object.values(KONUM), {padding: [40, 40]});
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 18, attribution: "© OpenStreetMap"}).addTo(harita);
+const noktalar = ILLER.map((ad, i) => L.circleMarker(KONUM[ad], {radius: 14, weight: 2, fillOpacity: .9})
+  .addTo(harita).on("click", () => { il = i; $("il").value = i; ciz(); }));
+
+function cizim(id, tip, veri, secenek = {}) {
+  if (cizimler[id]) cizimler[id].destroy();
+  cizimler[id] = new Chart($(id), {type: tip, data: veri, options: Object.assign({responsive: true, maintainAspectRatio: false,
+    animation: false, plugins: {legend: {labels: {boxWidth: 12}}}}, secenek)});
+}
+
+function ciz() {
+  $("yilYazi").textContent = hedef;
+  const s0 = ILLER.map((_, i) => skor(BAZ, i)), s1 = ILLER.map((_, i) => skor(hedef, i));
+
+  // harita
+  $("haritaBaslik").textContent = `${hedef} risk skoru haritası`;
+  noktalar.forEach((n, i) => n.setStyle({color: i === il ? "#1d2521" : renk(s1[i]), fillColor: renk(s1[i]), radius: 10 + s1[i] / 5})
+    .bindTooltip(`${ILLER[i]}: ${sayi(s1[i], 0)}`));
+
+  // il paneli
+  const ad = ILLER[il], k1 = katki(hedef, il), p1 = V.P[yi(hedef)][il], d = s1[il] - s0[il];
+  $("ilBaslik").textContent = `${ad}: ${hedef} risk skoru (0-100)`;
+  $("ilSkor").textContent = sayi(s1[il], 0);
+  $("ilFark").innerHTML = `<span style="color:${d > 0 ? "#c0392b" : "#27ae60"}">${d > 0 ? "▲" : "▼"} ${sayi(Math.abs(d))}</span> (${BAZ}'e göre)`;
+  $("eylemBaslik").textContent = `${hedef} için öncelikli eylemler`;
+  const sirali = k1.map((v, k) => [v, k]).sort((a, b) => b[0] - a[0]);
+  const uyari = sirali.filter(([v, k]) => p1[k] >= 50 && v > 0).slice(0, 3);
+  $("eylemler").innerHTML = uyari.length ? uyari.map(([v, k]) =>
+    `<div class="uyari"><b>${BILESEN[k][1]}</b> yüksek (${sayi(p1[k], 0)}/100). ${BILESEN[k][3]}</div>`).join("")
+    : `<div class="iyi">Hiçbir bileşen uyarı eşiğini (50/100) aşmıyor.</div>`;
+  cizim("katkiCizim", "bar", {labels: sirali.map(([, k]) => BILESEN[k][1]),
+    datasets: [{label: "Skora katkı (puan)", data: sirali.map(([v]) => v), backgroundColor: "#1f6f5c"}]},
+    {indexAxis: "y", plugins: {legend: {display: false}}});
+
+  // sıralama tablosu
+  const rank = s => { const o = s.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]); const r = []; o.forEach(([, i], j) => r[i] = j + 1); return r; };
+  const r0 = rank(s0), r1 = rank(s1);
+  $("siraBaslik").textContent = `Kırılganlık sıralaması: ${BAZ} → ${hedef}`;
+  let h = `<thead><tr><th>Sıra</th><th style="text-align:left">İl</th><th>${BAZ} skoru</th><th>${hedef} skoru</th><th>Değişim</th><th>Sıra değişimi</th><th style="text-align:left">En hızlı kötüleşen</th><th style="text-align:left">En büyük sorun</th></tr></thead><tbody>`;
+  ILLER.map((_, i) => i).sort((a, b) => r1[a] - r1[b]).forEach(i => {
+    const k0 = katki(BAZ, i), k = katki(hedef, i), fark = k.map((v, j) => v - k0[j]), m = argmax(fark), sd = r0[i] - r1[i];
+    h += `<tr class="${i === il ? "secili" : ""}" data-i="${i}"><td>${r1[i]}</td><td class="metin"><span class="nokta" style="background:${renk(s1[i])}"></span>${ILLER[i]}</td>
+      <td>${sayi(s0[i])}</td><td><b>${sayi(s1[i])}</b></td><td>${s1[i] - s0[i] > 0 ? "+" : ""}${sayi(s1[i] - s0[i])}</td>
+      <td>${sd > 0 ? "▲" + sd : sd < 0 ? "▼" + (-sd) : "–"}</td><td class="metin">${fark[m] > .5 ? BILESEN[m][1] : "–"}</td><td class="metin">${BILESEN[argmax(k)][1]}</td></tr>`;
+  });
+  $("sira").innerHTML = h + "</tbody>";
+  $("sira").querySelectorAll("tbody tr").forEach(tr => tr.onclick = () => { il = +tr.dataset.i; $("il").value = il; ciz(); });
+
+  // skor seyri
+  const yillar = V.P.map((_, j) => V.y0 + j);
+  cizim("seriCizim", "line", {labels: yillar, datasets: ILLER.map((a, i) => ({label: a, data: yillar.map(y => skor(y, i)),
+    borderColor: RENKLER[i], backgroundColor: RENKLER[i], borderWidth: i === il ? 3.5 : 1.8, pointRadius: 0}))},
+    {scales: {y: {title: {display: true, text: "Risk skoru"}}}});
+
+  // etkileşim
+  const b = V.G[yi(BAZ)][il], t = V.G[yi(hedef)][il], pb = V.P[yi(BAZ)][il];
+  $("etkBaslik").textContent = `${ad}: göstergeler birbirini nasıl etkiliyor?`;
+  $("etk").innerHTML = `<thead><tr><th>Gösterge</th><th>${BAZ}</th><th>${hedef}</th><th>Değişim</th></tr></thead><tbody>` +
+    GOSTERGE.map((g, k) => `<tr><td>${g}</td><td>${sayi(b[k])}</td><td>${sayi(t[k])}</td><td>${t[k] - b[k] > 0 ? "+" : ""}${sayi(t[k] - b[k])}</td></tr>`).join("") + "</tbody>";
+  const yon = x => x > .05 ? "artıyor" : x < -.05 ? "azalıyor" : "değişmiyor";
+  $("etkYazi").innerHTML = `<p><b>Yağış × atık altyapısı:</b> Aşırı yağışlı gün sayısı ${yon(t[0] - b[0])}, atık altyapısı açığı ${yon(t[6] - b[6])}. Etkileşim puanı ${sayi(pb[7], 0)} → ${sayi(p1[7], 0)}.</p>
+    <p><b>Yağış × nüfus:</b> Yıllık yağış ${yon(t[1] - b[1])}, yoğunluk ${yon(t[2] - b[2])}; kişi başı yağış ${sayi(b[7], 0)} → ${sayi(t[7], 0)} m³. Su stresi puanı ${sayi(pb[8], 0)} → ${sayi(p1[8], 0)}.</p>`;
+
+  // iklim
+  const K = V.K[ad], yl = []; for (let y = K.y0; y <= hedef; y++) yl.push(y);
+  $("iklimBaslik").textContent = `${ad}: 30 yıllık iklim ve eğilimin ${hedef}'e uzatılması`;
+  const seri = (deger, e) => ({labels: yl, datasets: [
+    {label: "Gözlem", data: yl.map(y => deger[y - K.y0] ?? null), borderColor: "#2e86c1", backgroundColor: "#2e86c1", pointRadius: 2},
+    {label: "Eğilim", data: yl.map(y => e[1] + e[0] * y), borderColor: "#c0392b", borderDash: [6, 4], pointRadius: 0}]});
+  cizim("sicakCizim", "line", seri(K.t, K.te));
+  cizim("yagisCizim", "line", seri(K.p, K.pe));
+}
+ciz();
+</script>
+</body>
+</html>
