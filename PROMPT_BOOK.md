@@ -11,7 +11,7 @@ Araç: Claude (Anthropic). Amaç: veri toplama, tablo ve grafik üretimi, depo h
 | 5 | Prototip | "Prototipimiz; ham verileri otomatik olarak toplayıp görselleştiren statik bir raporlama aracının ötesine geçerek, senaryo parametrelerine göre çıktı üreten bir karar destek ve simülasyon sistemine (Decision Support & Simulation System) dönüşmelidir." | Streamlit uygulaması: harita, risk skoru, senaryo, öneri, sıralama. Olmayan veriler (sera gazı, atık sahası, ilçe) eklenmedi | Uygulama kendi bilgisayarımızda çalıştırıldı; senaryo ve harita denendi. Ağırlıklar bilimsel standart değil, varsayımdır. Gelecek tahmini yapılamaz. |
 
 
-## Ek çalışma kaydı — 14.12.2026
+## Ek çalışma kaydı 
 
 Araç: ChatGPT (OpenAI). Amaç: kullanıcının sağladığı HTML simülasyonunu mevcut Genç Klimatologlar deposuna eklemek ve belgeleri tutarlı hâle getirmek. Bu kayıt önceki Claude çalışma kayıtlarına ektir; yeni bilimsel veri üretildiği anlamına gelmez.
 
