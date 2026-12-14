@@ -10,6 +10,11 @@
 
 ## Hızlı başlangıç
 
+**[İklim Atlası — sıcaklık, yağış, nüfus ve şehirleşme simülasyonu](prototip/iklim-atlasi.html)**
+
+2025–2050 için ayarlanabilir iklim ve nüfus senaryolarını, temsili yapı alanı endeksini, haritayı ve aylık grafikleri inceleyin. Tek HTML dosyası olarak indirilip tarayıcıda açılabilir; JavaScript tarayıcı içinde çalışır ve internet veya API anahtarı gerektirmez. Yapı alanı endeksi gerçek arazi ölçümü değil, varsayımsal eğitim modelidir.
+
+
 **[2050 HTML simülasyonunu görüntüle ve indir](prototip/simulasyon_2050.html)**
 
 1. Bağlantıyı açın ve GitHub'daki **Download raw file** düğmesiyle HTML dosyasını indirin.
