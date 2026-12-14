@@ -6,7 +6,7 @@
 
 ## Problem ve çözüm
 
-**Araştırma sorusu:** Altı ilde yağış rejimindeki ve sıcaklıktaki değişim; nüfus yoğunluğu ile atıksu arıtma, kanalizasyon ve atık hizmeti gibi altyapı göstergeleriyle birlikte ele alındığında, bugünkü eğilimler sürerse 2040'a kadar hangi il hangi nedenle daha kırılgan hale gelir?
+**Araştırma sorusu:** Elimizde bulunan farklı veri setlerine bağlı olarak seçilen şehirlerin iklime karşı olan kırılganlıklarının  analizi
 
 Alt sorular:
 - Aşırı yağışlı gün sayısı artarken atık altyapısı açığı olan iller hangileri? (Aşırı yağış, ancak atıksu arıtma, kanalizasyon ve atık toplama eksikse kirlilik ve taşkın riskine dönüşür.)
