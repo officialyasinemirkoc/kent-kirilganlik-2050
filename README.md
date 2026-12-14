@@ -17,12 +17,12 @@ Alt sorular:
 
 **Hedef kullanıcı:** Belediye yöneticisi ve şehir plancısı.
 
-**Çözüm:** Prototip, yalnızca bu depodaki verilerle 2026-2040 arası için gelecek kırılganlık simülasyonu yapar. Kullanıcı veri girmez; her göstergenin gelecekteki değeri kendi zaman serisinin eğiliminden (son 8 yılın Theil-Sen eğimi, iklimde 1996-2025) hesaplanır. 9 bileşenden 0-100 arası göreli risk skoru üretilir. Bileşenlerden ikisi göstergeler arası etkileşimdir:
+**Çözüm:** Prototip, yalnızca bu depodaki verilerle 2026-2050 arası için gelecek kırılganlık simülasyonu yapar. Kullanıcı veri girmez; her göstergenin gelecekteki değeri kendi zaman serisinin eğiliminden (son 8 yılın Theil-Sen eğimi, iklimde 1996-2025) hesaplanır. 9 bileşenden 0-100 arası göreli risk skoru üretilir. Bileşenlerden ikisi göstergeler arası etkileşimdir:
 
 - **Yağış × atık altyapısı:** aşırı yağış puanı × atıksu arıtma, kanalizasyon ve atık hizmeti açıklarının ortalaması
 - **Kişi başı yağış:** yağış (mm) × 1000 / nüfus yoğunluğu (m³/kişi/yıl)
 
-Uygulama skoru haritada gösterir, illeri 2025'e ve hedef yıla göre sıralar, en hızlı kötüleşen bileşeni ve kural tabanlı eylem önerilerini verir. Simülasyon "bugünkü gidişat sürerse" senaryosudur; fiziksel bir iklim veya sel tahmini değildir.
+Uygulama skoru haritada gösterir, illeri 2025'e ve hedef yıla göre sıralar, en hızlı kötüleşen bileşeni ve kural tabanlı eylem önerilerini verir. Sayfanın sonunda illerin 2030 ve 2050 değerleri küresel hedeflerle karşılaştırılır: Paris Anlaşması'nın 1,5 °C sınırı, BM Sürdürülebilir Kalkınma Amaçları'ndan SKA 6.1 (içme suyu), SKA 6.3 (atıksu) ve SKA 11.6 (atık), ayrıca Türkiye'nin 2030 ve 2035 emisyon hedefleri ile 2053 net sıfır hedefi. Verimizde emisyon olmadığı için emisyon hedefleri yalnızca bilgi olarak verilir. Simülasyon "bugünkü gidişat sürerse" senaryosudur; fiziksel bir iklim veya sel tahmini değildir.
 
 ## Genel görünüm
 
