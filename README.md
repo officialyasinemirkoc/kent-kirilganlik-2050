@@ -5,7 +5,7 @@
 İstanbul, Ankara, İzmir, Erzurum, Yozgat ve Kilis'i TÜİK il göstergeleriyle karşılaştırıyoruz.
 
 ## Problem ve çözüm
-[DOLDURULACAK: problem cümlesi, hedef kullanıcı, prototipin ne yaptığı]
+Elimizdeki verilere göre gelecekte bu şehirlerin kırılganlık oranları ne olabilir
 
 ## Genel görünüm
 ![Genel özet](grafikler/genel_ozet.png)
